@@ -342,6 +342,10 @@ cite a img.avatar {
     opacity 0.3s ease;
 }
 
+.bubble[hidden] {
+  display: none;
+}
+
 @keyframes bubbleIn {
   0% {
     opacity: 0;

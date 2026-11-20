@@ -1,86 +1,71 @@
-<div class="bubble" style="visibility: hidden; opacity: 0;">
+<div class="bubble" hidden>
 <span><span id="status-wrap"><a href="https://bsky.app/@doing.dunkirk.sh" id="verb-link">Kieran is</a> <i id="status-text"></i></span><span id="time-ago-wrap"><span class="time-dash"> - </span><relative-time id="time-ago" datetime="" threshold="P30D"></relative-time></span></span>
 </div>
 <script>
-  async function resolveDidToPds(did) {
-    if (did.startsWith("did:plc:")) {
-      const res = await fetch(`https://plc.directory/${did}`);
-      const doc = await res.json();
-      return doc.service?.find(s => s.id === "#atproto_pds")?.serviceEndpoint;
-    } else if (did.startsWith("did:web:")) {
-      const domain = did.slice(8);
-      const res = await fetch(`https://${domain}/.well-known/did.json`);
-      const doc = await res.json();
-      return doc.service?.find(s => s.id === "#atproto_pds")?.serviceEndpoint;
-    }
-    return null;
+{
+  const DID = "did:plc:krxbvxvis5skq7jj6eot23ul";
+  const COLLECTION = "a.status.update";
+  const CACHE_KEY = "status-bubble";
+  const MAX_AGE_MS = 12 * 60 * 60 * 1000;
+  const WAS_AFTER_MS = 30 * 60 * 1000;
+
+  const bubble = document.querySelector(".bubble");
+  const statusText = document.getElementById("status-text");
+  const timeAgo = document.getElementById("time-ago");
+  const timeWrap = document.getElementById("time-ago-wrap");
+  const verbLink = document.getElementById("verb-link");
+
+  function parseStatus(value) {
+    const age = Date.now() - Date.parse(value?.createdAt);
+    if (typeof value?.text !== "string" || !(age >= 0)) return null;
+    return { text: value.text, createdAt: value.createdAt, age };
   }
-  async function fetchAtUriListRecords(atUri) {
-    const match = atUri.match(/^at:\/\/([^/]+)\/([^/]+)$/);
-    if (!match) return null;
-    const [, repo, collection] = match;
-    const pds = await resolveDidToPds(repo);
-    if (!pds) return null;
-    const url = `${pds}/xrpc/com.atproto.repo.listRecords?repo=${encodeURIComponent(repo)}&collection=${encodeURIComponent(collection)}`;
-    const res = await fetch(url);
-    return res.ok ? res.json() : null;
+
+  async function fetchLatestStatus() {
+    const plc = await (await fetch(`https://plc.directory/${DID}`)).json();
+    const pds = plc.service?.find((s) => s.id === "#atproto_pds")?.serviceEndpoint;
+    const res = await fetch(`${pds}/xrpc/com.atproto.repo.listRecords?repo=${DID}&collection=${COLLECTION}&limit=1`);
+    return (await res.json()).records?.[0]?.value;
   }
-  function fetchStatus() {
-    fetchAtUriListRecords("at://did:plc:krxbvxvis5skq7jj6eot23ul/a.status.update")
-      .then((statusData) => {
-        if (!statusData) return;
-        const bubble = document.querySelector(".bubble");
-        if (statusData.records && statusData.records.length > 0) {
-          if (statusData.records[0].value.createdAt) {
-            const createdAt = statusData.records[0].value.createdAt;
-            const createdDate = new Date(createdAt);
-            const now = new Date();
-            const diffInMs = now - createdDate;
-            const diffInMins = Math.floor(diffInMs / (1000 * 60));
-            const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
-            if (diffInHours > 12) {
-              bubble.style.display = "none";
-              return;
-            }
-            const latestStatus = `"${statusData.records[0].value.text}"`;
-            document.getElementById("status-text").textContent = latestStatus;
-            const timeEl = document.getElementById("time-ago");
-            timeEl.setAttribute("datetime", createdAt);
-            const verbLink = document.getElementById("verb-link");
-            if (diffInMins > 30) {
-              verbLink.textContent = "Kieran was";
-            } else {
-              verbLink.textContent = "Kieran is";
-            }
-            bubble.style.display = "block";
-            bubble.classList.add("animate-in");
-            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-              bubble.style.transform = "none";
-              bubble.style.opacity = "1";
-            }
-            checkTimeWrap();
-          }
-        }
-      })
-      .catch((error) => {
-        console.error("Error fetching status update:", error);
-      });
-  }
-  let resizeTimeout;
+
   function checkTimeWrap() {
-    const wrap = document.getElementById("time-ago-wrap");
-    const statusText = document.getElementById("status-text");
-    if (wrap && statusText) {
-      const wrapTop = wrap.getBoundingClientRect().top;
-      const statusTop = statusText.getBoundingClientRect().top;
-      wrap.classList.toggle("wrapped", wrapTop > statusTop);
+    const wrapped = timeWrap.getBoundingClientRect().top > statusText.getBoundingClientRect().top;
+    timeWrap.classList.toggle("wrapped", wrapped);
+  }
+
+  function render(status) {
+    if (!status || status.age > MAX_AGE_MS) {
+      bubble.hidden = true;
+      return;
+    }
+    statusText.textContent = `"${status.text}"`;
+    timeAgo.setAttribute("datetime", status.createdAt);
+    verbLink.textContent = status.age > WAS_AFTER_MS ? "Kieran was" : "Kieran is";
+    if (bubble.hidden) bubble.classList.add("animate-in");
+    bubble.hidden = false;
+    checkTimeWrap();
+  }
+
+  async function refresh() {
+    try {
+      const value = await fetchLatestStatus();
+      localStorage.setItem(CACHE_KEY, JSON.stringify(value));
+      render(parseStatus(value));
+    } catch (error) {
+      console.error("Error fetching status update:", error);
     }
   }
-  function debouncedCheckWrap() {
+
+  try {
+    render(parseStatus(JSON.parse(localStorage.getItem(CACHE_KEY))));
+  } catch {}
+
+  let resizeTimeout;
+  window.addEventListener("resize", () => {
     clearTimeout(resizeTimeout);
     resizeTimeout = setTimeout(checkTimeWrap, 100);
-  }
-  document.addEventListener("DOMContentLoaded", fetchStatus);
-  window.addEventListener("resize", debouncedCheckWrap);
-  setInterval(fetchStatus, 3600000);
+  });
+  refresh();
+  setInterval(refresh, 60 * 60 * 1000);
+}
 </script>
