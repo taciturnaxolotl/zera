@@ -10,13 +10,13 @@
     "standard-site": "bun run scripts/standard-site.ts"
   },
   "dependencies": {
-    "@atcute/bluesky": "^4.0.20",
-    "@atcute/client": "^5.1.1",
+    "@atcute/bluesky": "^4.0.27",
+    "@atcute/client": "^5.1.2",
     "@types/cli-progress": "^3.11.6",
     "cli-progress": "^3.12.0",
     "dotenv": "^16.6.1",
-    "glob": "^13.0.6",
-    "sharp": "^0.35.4"
+    "glob": "^13.0.7",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/bun": "latest",
