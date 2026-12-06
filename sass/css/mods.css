@@ -168,11 +168,18 @@ header {
 }
 
 .center .img-container {
-  margin: 1rem auto;
+  margin: 0.5rem auto;
+  /* inline-block sits on the text baseline, leaving a descender gap below */
+  vertical-align: top;
 }
 
 .center figcaption {
   text-align: center;
+}
+
+/* captions are rendered as markdown, which wraps them in a <p> */
+figcaption p {
+  margin: 0;
 }
 
 .float-right {
