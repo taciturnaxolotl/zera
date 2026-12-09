@@ -1,25 +1,24 @@
 {
-  "name": "zera",
-  "type": "module",
-  "scripts": {
-    "dev": "bun run scripts/dev.ts",
-    "serve": "bun run scripts/dev.ts",
-    "build": "rm -rf .zola-build && bun run scripts/build.ts",
-    "preprocess": "bun run scripts/preprocess.ts",
-    "gen-og": "bun run scripts/genOG.ts",
-    "standard-site": "bun run scripts/standard-site.ts"
-  },
-  "dependencies": {
-    "@atcute/bluesky": "^4.0.27",
-    "@atcute/client": "^5.1.2",
-    "@types/cli-progress": "^3.11.6",
-    "cli-progress": "^3.12.0",
-    "dotenv": "^16.6.1",
-    "glob": "^13.0.7",
-    "sharp": "^0.35.6"
-  },
-  "devDependencies": {
-    "@types/bun": "latest",
-    "puppeteer": "^23.11.1"
-  }
+	"name": "zera",
+	"type": "module",
+	"scripts": {
+		"dev": "bun run scripts/dev.ts",
+		"serve": "bun run scripts/dev.ts",
+		"build": "rm -rf .zola-build && bun run scripts/build.ts",
+		"preprocess": "bun run scripts/preprocess.ts",
+		"gen-og": "bun run scripts/genOG.ts",
+		"standard-site": "bun run scripts/standard-site.ts"
+	},
+	"dependencies": {
+		"@atcute/atproto": "^5.0.0",
+		"@atcute/client": "^6.0.0",
+		"@types/cli-progress": "^3.11.6",
+		"cli-progress": "^3.12.0",
+		"glob": "^15.0.3",
+		"sharp": "^0.35.6"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.4.5",
+		"puppeteer": "^26.0.0"
+	}
 }

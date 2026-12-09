@@ -11,13 +11,10 @@
 
 import { Client, simpleFetchHandler, ok } from '@atcute/client';
 import '@atcute/atproto';
-import { config } from 'dotenv';
 import { glob } from 'glob';
 import { readFileSync, existsSync, writeFileSync } from 'fs';
 import { join, basename } from 'path';
 import { createHash } from 'crypto';
-
-config();
 
 const DRY_RUN = process.argv.includes('--dry-run');
 const BASE_URL = 'https://dunkirk.sh';
