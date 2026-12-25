@@ -46,7 +46,7 @@
   let nowPlayingTimeout = null;
   function fetchNowPlaying() {
     if (nowPlayingTimeout) clearTimeout(nowPlayingTimeout);
-    fetchAtUriRecord("at://did:plc:krxbvxvis5skq7jj6eot23ul/fm.teal.alpha.actor.status/self")
+    fetchAtUriRecord("at://did:plc:krxbvxvis5skq7jj6eot23ul/fm.teal.actor.status/self")
       .then((data) => {
         const el = document.getElementById("now-playing");
         if (!data?.value?.item) {
@@ -63,7 +63,7 @@
           return;
         }
         el.innerHTML = `
-          <div class="now-playing-line"><span>🎵</span><a href="${item.originUrl || '#'}" target="_blank" rel="noopener"><span class="track-name">${item.trackName}</span></a></div>
+          <div class="now-playing-line"><span>🎵</span><a href="${item.originUri || '#'}" target="_blank" rel="noopener"><span class="track-name">${item.trackName}</span></a></div>
           <div class="now-playing-line artist-line">${item.artists?.[0]?.artistName || 'Unknown'}</div>
           <div class="now-playing-line"><relative-time datetime="${item.playedTime}" threshold="P1D"></relative-time></div>
         `;
