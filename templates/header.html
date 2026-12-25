@@ -33,47 +33,54 @@
     }
     return null;
   }
+  const pdsCache = new Map();
   async function fetchAtUriRecord(atUri) {
     const match = atUri.match(/^at:\/\/([^/]+)\/([^/]+)\/([^/]+)$/);
     if (!match) return null;
     const [, repo, collection, rkey] = match;
-    const pds = await resolveDidToPds(repo);
+    const pds = pdsCache.get(repo) ?? await resolveDidToPds(repo);
     if (!pds) return null;
+    pdsCache.set(repo, pds);
     const url = `${pds}/xrpc/com.atproto.repo.getRecord?repo=${encodeURIComponent(repo)}&collection=${encodeURIComponent(collection)}&rkey=${encodeURIComponent(rkey)}`;
     const res = await fetch(url);
     return res.ok ? res.json() : null;
   }
+  const NOW_PLAYING_POLL_MS = 15000;
+  const NOW_PLAYING_GRACE_MS = 60000;
+  function nowPlayingEndsAt({ item, expiry }) {
+    const expiresAt = Date.parse(expiry);
+    const songEndsAt = Date.parse(item.playedTime) + item.duration * 1000 + NOW_PLAYING_GRACE_MS;
+    return songEndsAt < expiresAt ? songEndsAt : expiresAt;
+  }
   let nowPlayingTimeout = null;
+  let nowPlayingCid = null;
   function fetchNowPlaying() {
-    if (nowPlayingTimeout) clearTimeout(nowPlayingTimeout);
+    clearTimeout(nowPlayingTimeout);
+    if (document.hidden) return;
     fetchAtUriRecord("at://did:plc:krxbvxvis5skq7jj6eot23ul/fm.teal.actor.status/self")
       .then((data) => {
         const el = document.getElementById("now-playing");
-        if (!data?.value?.item) {
+        const item = data?.value?.item;
+        if (!item || Date.now() > nowPlayingEndsAt(data.value)) {
           el.innerHTML = "";
-          nowPlayingTimeout = setTimeout(fetchNowPlaying, 60000);
+          nowPlayingCid = null;
           return;
         }
-        const item = data.value.item;
-        const expiry = new Date(data.value.expiry).getTime();
-        const now = Date.now();
-        if (now > expiry) {
-          el.innerHTML = "";
-          nowPlayingTimeout = setTimeout(fetchNowPlaying, 60000);
-          return;
-        }
+        if (data.cid === nowPlayingCid) return;
+        nowPlayingCid = data.cid;
         el.innerHTML = `
           <div class="now-playing-line"><span>🎵</span><a href="${item.originUri || '#'}" target="_blank" rel="noopener"><span class="track-name">${item.trackName}</span></a></div>
           <div class="now-playing-line artist-line">${item.artists?.[0]?.artistName || 'Unknown'}</div>
           <div class="now-playing-line"><relative-time datetime="${item.playedTime}" threshold="P1D"></relative-time></div>
         `;
-        const timeUntilExpiry = expiry - now + 5000;
-        nowPlayingTimeout = setTimeout(fetchNowPlaying, timeUntilExpiry);
       })
-      .catch(() => {
-        nowPlayingTimeout = setTimeout(fetchNowPlaying, 60000);
+      .catch(() => {})
+      .finally(() => {
+        clearTimeout(nowPlayingTimeout);
+        nowPlayingTimeout = setTimeout(fetchNowPlaying, NOW_PLAYING_POLL_MS);
       });
   }
   document.addEventListener("DOMContentLoaded", fetchNowPlaying);
+  document.addEventListener("visibilitychange", fetchNowPlaying);
 </script>
 {% endif %}
