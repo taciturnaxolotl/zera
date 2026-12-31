@@ -140,8 +140,16 @@ header {
 }
 
 @media only screen and (max-width: 720px) {
-  #nav-bar a {
-    padding: 0.5rem 0.25rem;
+  /* fits the two-line music widget, so the page doesn't drop when it loads */
+  #header-container {
+    min-height: 2.5rem;
+  }
+
+  /* bigger tap target without a taller highlight */
+  #nav-bar a::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem 0;
   }
 }
 
