@@ -175,19 +175,15 @@ h3 {
   }
 
   h3 {
-    font-size: 1rem;
+    font-size: 1.125rem;
   }
 
   h4 {
-    font-size: 0.75rem;
+    font-size: 1rem;
   }
 
   h5 {
-    font-size: 0.5rem;
-  }
-
-  h6 {
-    font-size: 0.25rem;
+    font-size: 0.875rem;
   }
 }
 
@@ -249,6 +245,13 @@ ol li::marker {
 ol li:hover::marker {
   font-weight: 700;
   color: var(--link);
+}
+
+@media only screen and (max-width: 720px) {
+  main ul,
+  main ol {
+    padding-inline-start: 1.5rem;
+  }
 }
 
 /* Use flexbox to allow items to wrap, as needed */
@@ -349,6 +352,14 @@ table caption {
   text-align: left;
   font-weight: bold;
   margin: 0 0 0.4rem 1rem;
+}
+
+/* let wide tables scroll on their own instead of widening the page */
+@media only screen and (max-width: 720px) {
+  table {
+    display: block;
+    overflow-x: auto;
+  }
 }
 
 /* format forms */
@@ -542,6 +553,13 @@ iframe[src^="https://www.youtube.com"] {
   margin: 1rem;
   display: inline-block;
   max-width: 90%;
+}
+
+@media only screen and (max-width: 720px) {
+  .img-container {
+    margin: 1rem 0;
+    max-width: 100%;
+  }
 }
 
 figure {

@@ -43,6 +43,7 @@ ol[role="list"] {
 body {
     min-height: 100vh;
     line-height: 1.5;
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -63,16 +64,6 @@ h2,
 h3,
 h4 {
     text-wrap: balance;
-}
-
-p,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-    overflow-wrap: break-word;
 }
 
 /* A elements that don't have a class get default styles */
