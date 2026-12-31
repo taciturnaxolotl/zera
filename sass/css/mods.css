@@ -53,6 +53,38 @@ header {
   text-decoration: underline;
 }
 
+/* avoid making the header shift on small screens */
+@media only screen and (min-width: 640.02px) {
+  #nav-bar {
+    margin-inline-start: auto;
+    flex-shrink: 0;
+  }
+
+  #now-playing:not(:empty) {
+    flex-direction: row;
+    gap: 1rem;
+    margin-inline-end: 1rem;
+    white-space: nowrap;
+  }
+
+  #now-playing .now-playing-line:has(relative-time) {
+    flex-shrink: 0;
+  }
+}
+
+/* Enough gutter beside the content to stack the lines out of flow */
+@media only screen and (min-width: 1200px) {
+  #now-playing:not(:empty) {
+    position: absolute;
+    top: 0.625rem;
+    left: 1rem;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin: 0;
+    max-width: calc((100% - 45rem) / 2 - 2rem);
+  }
+}
+
 /* Sit after the nav on small screens so it doesn't move when a song loads */
 @media only screen and (max-width: 640px) {
   #header-container {
@@ -406,7 +438,7 @@ cite a img.avatar {
 
 
 
-.bubble > span {
+.bubble>span {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -503,6 +535,7 @@ cite a img.avatar {
   --purple-gray: oklch(25.63% 0.0002 290.76);
   --alice-blue: oklch(95.38% 0.0118 239.91);
 }
+
 /* Code block background, overriding the generated giallo theme. */
 .z-code {
   background-color: var(--nightshade-violet);
